@@ -1,48 +1,45 @@
 # Glassify — Liquid Glass Music Player (Windows y Android)
 
-**Glassify** es una alternativa moderna, ligera y gratuita a Spotify impulsada por **YouTube Music / YouTube Premium**, disenada con estetica **Liquid Glass** (con boton rapido para activar o desactivar el modo cristal al instante), **sincronizacion en tiempo real entre movil y PC (Wi-Fi y Nube)**, **reconocimiento oficial como reproductor multimedia del sistema**, **Modo DJ AutoMix Dual-Deck**, **DSP de audio profesional** y **Escudo Glassify** de seguridad y privacidad.
+**Glassify** es una alternativa moderna, ligera y gratuita a Spotify impulsada por **YouTube Music / YouTube Premium**, disenada con estetica **Liquid Glass** (con boton rapido para activar o desactivar el modo cristal al instante), **sincronizacion en tiempo real entre movil y PC (Wi-Fi y Nube)**, **reconocimiento oficial como reproductor multimedia del sistema**, **audio limpio sin ruidos ambientales** y **Escudo Glassify** de seguridad y privacidad.
 
 Creada originalmente por **lissandroemanuelgonzales** (2026 — Todos los derechos reservados).
 
 ---
 
-## Descargas oficiales (v2.6.0)
+## Descargas oficiales (v2.7.0)
 
 Puedes descargar los archivos directamente desde este repositorio o desde **[Releases](https://github.com/convidad/Glassify-Music/releases/latest)**:
 
 | Archivo | Plataforma | Tamano | Descripcion |
 |---|---|---|---|
-| **[`glassify.exe`](./glassify.exe)** | **Windows 10 / 11 (64-bit)** | ~11.3 MB | Aplicacion nativa de escritorio en Rust (Symphonia + WASAPI). Incluye resolucion multi-cliente renovada para reproduccion continua (`visitor_id`, `VISIONOS 0.1`, `IOS 20.10.4`, `ANDROID 20.10.38`), **Modo DJ AutoMix Dual-Deck** con Crossfader A/B, Bass-Swap y filtro LPF/HPF, **EQ parametrico de 7 bandas + AutoEQ**, **Modo Sing Karaoke**, **Efectos Creativos DSP**, **Sweet Fades + pre-carga de 3 pistas**, **Playlists Inteligentes** con reglas y exportacion/importacion `.m3u` / `.json`, boveda **Windows DPAPI**, **Wi-Fi Directo HMAC + PIN**, AI DJ y Discord Rich Presence. Firma Authenticode valida hasta 2051. |
-| **[`Glassify.apk`](./Glassify.apk)** | **Android 8.0+ (API 26+)** | ~233 KB | Aplicacion movil firmada (v2/v3 valida hasta 2054, `versionCode 260`). Incluye reparacion critica del reproductor y letras (`sheetLyrics`), resolucion multi-cliente actualizada, **Mesa DJ nativa (`GlassifyAudioMixer` sobre `MediaExtractor` + `MediaCodec` + `AudioTrack`)**, **EQ de 7 bandas + AutoEQ**, **Modo Sing**, **Efectos Creativos (`Sala / Reverb`, `8D Envolvente`, `Lo-Fi Calido`, `Club Bass`)**, **Sweet Fades con pre-cache de 3 canciones**, **Playlists Inteligentes**, **Widget de pantalla de inicio (`GlassifyAppWidgetProvider`)**, exportacion/importacion `.m3u` / `.json` y boveda **Android Keystore AES-256-GCM**. |
+| **[`glassify.exe`](./glassify.exe)** | **Windows 10 / 11 (64-bit)** | ~11.2 MB | Aplicacion nativa en Rust (Symphonia + WASAPI). Incluye motor de audio re-optimizado sin asignaciones repetidas de buffer por paquete ni copias en cache RAM, arranque streaming de 128 KB con bloques de 512 KB, crossfade S-curve suavizado por muestra sin cortes, eliminacion completa del Modo DJ y de los ruidos de fondo ambientales, vista dedicada de **Letra en Pantalla Completa**, botones del reproductor reorganizados, EQ parametrico de 7 bandas + AutoEQ, Modo Sing karaoke, Efectos Creativos DSP, Playlists Inteligentes, boveda **Windows DPAPI**, **Wi-Fi Directo HMAC + PIN**, perfiles de musicos y Discord Rich Presence. Firma Authenticode valida hasta 2051. |
+| **[`Glassify.apk`](./Glassify.apk)** | **Android 8.0+ (API 26+)** | ~225 KB | Aplicacion movil firmada (v2/v3 valida hasta 2054, `versionCode 270`). Incluye **gestos nativos de Android para ir atras** (`enableOnBackInvokedCallback` / `OnBackInvokedDispatcher` en Android 13+ y `onBackPressed`) + deslizamiento inferior para minimizar el reproductor, lateral seguro en bordes para cambiar de pista y superior en el mini-reproductor; selector superior segmentado **Audio / Letra / Video** con **Letra en Pantalla Completa** centrada y auto-scroll, botones reorganizados en barra simetrica y cajon de extras, crossfade S-curve corregido y re-optimizado (`GlassifyAudioMixer`), descarga anticipada escalonada de un unico hilo para evitar saturacion de red, eliminacion del Modo DJ y de los ruidos de fondo ambientales, EQ de 7 bandas + AutoEQ, Modo Sing, Efectos Creativos, Playlists Inteligentes, Widget de pantalla de inicio y boveda **Android Keystore AES-256-GCM**. |
 
 ---
 
-## Novedades de Glassify v2.6.0
+## Novedades de Glassify v2.7.0
 
-- **Reparacion integral de reproduccion en Windows y Android:**
-  - Sustitucion de clientes InnerTube obsoletos o bloqueados por resolucion dinamica de `visitor_id` y clientes activos (`VISIONOS 0.1`, `IOS 20.10.4`, `ANDROID 20.10.38`) con cabecera `User-Agent` emparejada por cliente y lectura por rangos HTTP.
-  - Restauracion del contenedor de letras en Android (`sheetLyrics`) que interrumpia el arranque de `resolveAudioAsync`, ademas de cola de comandos pendientes en `MainActivity` y watchdog de carga de 24 s en Windows.
-- **Modo DJ AutoMix y Mesa Dual-Deck (Mezcla directa de playlists y cola):**
-  - Motor de doble deck independiente (**Deck A** y **Deck B**) en ambos sistemas operativos con **AutoMix DJ (Bass-Swap)**, **Empate DJ**, **Crossfader manual A/B**, **Filtro DJ LPF/HPF**, **Mezcla DJ ahora**, **Cargar en Deck B** y **Ordenar Cola DJ**.
-- **EQ Parametrico de 7 Bandas + Perfiles AutoEQ (Funcion 9):**
-  - Bandas reales de `60 Hz` a `12 kHz` mediante filtros biquad y curvas dedicadas para **AirPods Pro 2**, **Sony WH-1000XM5**, **Galaxy Buds2 Pro**, **IEM Estudio (KZ/Moondrop)** y **Altavoces Portatil**.
-- **Modo Sing Karaoke en Vivo (Funcion 6):**
-  - Deslizador regulable de atenuacion vocal (`0% a 100%`) con preservacion de subgraves por debajo de `240 Hz`.
-- **Efectos de Audio Creativos en Tiempo Real (Funcion 13):**
-  - Perfiles seleccionables: **Sin efecto**, **Sala / Reverb**, **8D Envolvente**, **Lo-Fi Calido** y **Club Bass**.
-- **Sweet Fades + Pre-cache Inteligente de 3 Pistas (Funcion 14):**
-  - Transiciones suaves guiadas por energia RMS y descarga anticipada en segundo plano de las siguientes 3 pistas de la cola para eliminar cortes entre canciones.
-- **Playlists Inteligentes Basadas en Reglas (Funcion 2):**
-  - Listas dinamicas listas para usar (**Radar Mas Repetidas**, **Sesion Favoritas Inteligente**, **Recien Descubiertas**) y constructor personalizado por artista, genero, energia o reproducciones minimas, compatibles con mezcla directa en Modo DJ.
-- **Widget Nativo en Android y Exportacion `.m3u` / `.json` (Funcion 20):**
-  - Widget de pantalla de inicio para controlar reproduccion, pista anterior/siguiente y abrir la app al instante, junto con importacion y exportacion portable de playlists entre dispositivos.
+- **Crossfade y Sweet Fades corregidos:**
+  - En **Windows** (`audio.rs`) se aplica una curva S-curve equal-power interpolada muestra a muestra dentro de `SymphoniaSource::next()`, evitando saltos de volumen por bloques, con promocion automatica de la siguiente pista si la actual termina antes de finalizar el fundido.
+  - En **Android** (`GlassifyAudioMixer.java` y `MusicService.java`) se corrige la promocion anticipada al finalizar la pista actual durante un crossfade, el manejo de `seek`, `pause` y foco de audio (`AudioFocus`) en el mezclador PCM, y se elimina el arranque tenue involuntario del inicio en modo `MediaPlayer`.
+- **Re-optimizacion de velocidad y fluidez en reproduccion:**
+  - Pre-carga escalonada que prioriza el 100% del ancho de banda para el arranque instantaneo de la cancion actual y pre-descarga unicamente la pista siguiente despues de 1.5 s sin competir en hilos paralelos.
+  - Bloques de streaming HTTP ampliados (`128 KB` iniciales + `512 KB` por tramo), lectura de cache RAM sin clonar arreglos completos (`ArcMediaSource`), reutilizacion de `SampleBuffer` en Rust y tiempos de espera ajustados en `MediaCodec` (`1500 us`) en Android.
+- **Limpieza del reproductor: sin Modo DJ y sin ruidos de fondo:**
+  - Se retiran todas las tarjetas, controles y motores del Modo DJ (`Mesa DJ`, `AutoMix DJ`, `Empate DJ`, `Deck B`, filtro sweep DJ) y del generador de ruidos de fondo ambientales (`Lluvia`, `Vinilo`, `Olas`, `Concentracion`), dejando la interfaz limpia y liberando hilos y recursos de audio.
+- **Rediseno de botones y Letra en Pantalla Completa:**
+  - **Android:** Cabecera del reproductor con selector `Audio | Letra | Video`, fila principal simetrica de cinco controles de transporte, cuadricula ordenada de cuatro botones de accion + cajon desplegable `Mas` para utilidades, y vista **Letra en Pantalla Completa** con mini-cabecera fija y letras grandes centradas.
+  - **Windows:** Controles del panel `Ahora Suena` reorganizados en dos filas equilibradas y nuevo modo **Letra en Pantalla Completa** dedicado al seguimiento karaoke ampliado.
+- **Gestos nativos del telefono activados (Android):**
+  - Integracion de `OnBackInvokedDispatcher` (`android:enableOnBackInvokedCallback="true"`) y `onBackPressed` conectados con el historial interno de navegacion WebView para cerrar modales, salir de Video/Letra fullscreen, minimizar el reproductor y retroceder entre vistas de Biblioteca, Búsqueda o Artista sin cortar la musica al salir.
+  - Gestos tactiles con margen lateral de proteccion de 28 px para respetar el gesto de borde del sistema, deslizamiento hacia abajo para minimizar el reproductor, hacia arriba en el mini-dock para abrirlo y lateral para cambiar de pista.
 
 ---
 
-## Verificacion de integridad (SHA-256 — v2.6.0)
+## Verificacion de integridad (SHA-256 — v2.7.0)
 
-- **`glassify.exe`:** `8F946409D96EC62B0A2EC6D75557A37AD75EFF119894543333764880CAE3D3F4`
-- **`Glassify.apk`:** `EC70D20EE52921B8C07B66676625ACE70AAF22C4A1559EA28274984E845E1F09`
+- **`glassify.exe`:** `79CCC81C87835BD2B00311E117CA21F4F523D5BAE91F6B2673E7ED67FAB43980`
+- **`Glassify.apk`:** `3F8C2C762277D6C5BE567A6416DCF87C60F5078DEB5D78D100DB19F5607A8948`
 - **`Glassify-Windows-2051.cer`:** `F1DEEFD7E8843C2B8AE6C8FA4F7C10BE3192DF9C14DB3E24FCD6B5DD1C99CDA0`
 
 ---
