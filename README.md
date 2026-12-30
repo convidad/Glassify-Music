@@ -6,41 +6,38 @@ Creada originalmente por **lissandroemanuelgonzales** (2026 — Todos los derech
 
 ---
 
-## Descargas oficiales (v2.8.4)
+## Descargas oficiales (v2.8.5)
 
 Puedes descargar los archivos directamente desde este repositorio o desde **[Releases](https://github.com/convidad/Glassify-Music/releases/latest)**:
 
 | Archivo | Plataforma | Tamano | Descripcion |
 |---|---|---|---|
-| **[`glassify.exe`](./glassify.exe)** | **Windows 10 / 11 (64-bit)** | ~11.98 MB (`12564920` bytes) | Aplicacion nativa en Rust (`v2.8.4`, Symphonia + WASAPI). Incluye **sincronizacion Espejo en vivo con reloj de Lamport anti-bucles**, **salas Escuchar Juntos blindadas contra microcortes**, **motor de audio acelerado con prioridad directa a Google CDN** y renderizado CPU `tiny-skia` optimizado, reproduccion continua ininterrumpida, iconos vectoriales `resvg` centrados en HiDPI y firma Authenticode valida hasta 2051. |
-| **[`Glassify.apk`](./Glassify.apk)** | **Android 8.0+ (API 26+)** | ~249.4 KB (`255406` bytes) | Aplicacion movil firmada (v2/v3 valida hasta 2054, `versionCode 284`, `versionName 2.8.4`). Incluye **reloj de Lamport anti-bucles para Espejo en vivo**, **salas Escuchar Juntos serializadas con sincronizacion de pausa y posicion**, **resolucion directa de audio Google CDN sin proxies lentos**, reutilizacion de bloque progresivo `96 KB` para inicio rapido, `WakeLock`/`WifiLock` persistentes y radio infinita nativa con pantalla apagada. |
+| **[`glassify.exe`](./glassify.exe)** | **Windows 10 / 11 (64-bit)** | ~11.99 MB (`12576184` bytes) | Aplicacion nativa en Rust (`v2.8.5`, Symphonia + WASAPI). Incluye **recuperacion automatica de stream en el segundo exacto sin saltos falsos**, **renovacion automatica de URL al vuelo ante cortes o caducidad**, **reinicio automatico del dispositivo de audio WASAPI al cambiar auriculares/Bluetooth**, reproduccion continua blindada con poda inteligente de cola, reloj de Lamport anti-bucles y firma Authenticode valida hasta 2051. |
+| **[`Glassify.apk`](./Glassify.apk)** | **Android 8.0+ (API 26+)** | ~249.4 KB (`255406` bytes) | Aplicacion movil firmada (v2/v3 valida hasta 2054, `versionCode 285`, `versionName 2.8.5`). Incluye **mezclador PCM blindado sin saltos prematuros**, **recuperacion en el segundo exacto ante cortes de red**, **reconstruccion automatica de `AudioTrack` al cambiar ruta Bluetooth**, sincronizacion 1:1 de cola infinita sin limite de 50/120 pistas, eliminacion de dobles saltos entre WebView y `MusicService`, `WakeLock`/`WifiLock` persistentes y reloj de Lamport anti-bucles. |
 
 ---
 
-## Novedades de Glassify v2.8.4
+## Novedades de Glassify v2.8.5
 
-- **Sincronizacion Espejo en vivo estable y sin bucles (Windows y Android):**
-  - **Reloj logico de Lamport y desempate determinista:** Se elimina el ping-pong entre canciones y las vueltas atras causadas por paquetes UDP desordenados o respuestas antiguas de la nube.
-  - **Cero ecos en Android:** `pause`, `resume` y `seek` aplicados desde Espejo usan rutas internas (`resumeInternal(false)`, `seekToInternal(..., false)`) que nunca rebotan la orden hacia el PC.
-  - **Sin reinicios durante el buffering:** Android fija la pista remota y adopta el reloj antes de iniciar la descarga para evitar reinicios repetidos mientras carga.
-  - **Sin colisiones en Crossfade ni saltos constantes:** El dispositivo seguidor en Espejo no secuestra la secuencia al cambiar de pista, y la correccion de desfase solo actua si supera 6 segundos con enfriamiento de 8 segundos.
-- **Salas colaborativas Escuchar Juntos reparadas (Windows y Android):**
-  - **Proteccion contra borrado por cortes de red:** Ni Windows ni Android sobreescriben la cola compartida de la sala si una lectura temporal a la nube falla o tarda demasiado; ademas, unirse a un codigo inexistente muestra aviso claro en lugar de crear una sala vacia fantasma.
-  - **Operaciones serializadas y sin carreras:** Cliente HTTP con pool persistente en Windows, bloqueo `roomMutationLock` en Android y bandera `room_op_inflight` en ambos para evitar solapamientos cada 3 segundos.
-  - **Sincronizacion real de tiempo y pausa:** Al entrar o cambiar de pista en una sala, Windows programa `pending_seek_secs` para saltar al segundo exacto tras cargar el audio, y tanto PC como Android sincronizan pausa/reproduccion y desfases mayores a 6 segundos.
-- **Reproductor mas rapido (Windows y Android):**
-  - **Prioridad directa a Google CDN:** La carrera primaria de resolucion de audio usa exclusivamente clientes directos de InnerTube (`VISIONOS`, `IOS`, `ANDROID`), evitando que servidores proxy lentos de Piped o Invidious ganen la carrera y ralenticen la carga.
-  - **Inicio progresivo mas ligero:** Primer bloque reducido de `128 KB` a `96 KB` con timeouts ajustados; en Android se reutiliza el flujo progresivo ya descargado si hace fallback de `PcmDeck` a `MediaPlayer`.
-  - **Menor carga de CPU y red en Windows:** Frecuencia de repintado `tiny-skia` optimizada (`33 ms` en Reproductor, `66 ms` en listas) y precarga completa de la siguiente pista diferida a `4.5 s` (pre-calentando solo la URL ligera a `1.5 s`) para dar 100% de ancho de banda a la cancion actual.
-- **Reproduccion continua blindada (incluido desde v2.8.2):**
-  - Recarga automatica de radio durante Crossfade/Sweet Fades, `WakeLock`/`WifiLock` y radio nativa en Java con pantalla apagada, recuperacion ante URLs caducadas y reparacion de `MediaSession.Callback.onPlay()` con `pcmMixer`.
+- **Eliminados los saltos automaticos de cancion (Windows y Android):**
+  - **Renovacion automatica de URL en medio de la pista:** Si YouTube CDN caduca una URL (`403`/`410`) o falla un bloque progresivo, tanto Windows como Android renuevan la URL al vuelo hasta 2 veces y siguen descargando desde el mismo byte.
+  - **Recuperacion en el segundo exacto sin saltar pista:** Si un stream sufre un corte prematuro, Windows (`stream_recovery_secs`) y Android (`onDeckAStalled`) reanudan la **misma cancion en el segundo exacto** en vez de saltarla como si hubiera terminado.
+  - **Mezclador PCM Android sin falsos finales:** `GlassifyAudioMixer` distingue el final real (`outputEos`) de una pausa temporal del codec o la red (especialmente con pantalla apagada), evitando saltos falsos a mitad de pista.
+  - **Cero dobles saltos en Android:** `MusicService.setTrackMeta` cancela de inmediato `autoAdvanceWatchdog` al cambiar de pista desde WebView y el watchdog de carga reintenta primero con una fuente fresca antes de saltar.
+- **Reproductor continuo blindado contra paradas y bloqueos (Windows y Android):**
+  - **Cambio de auriculares/Bluetooth sin congelar audio:** Windows recrea automaticamente `OutputStream` si `Sink::try_new` falla, y Android reconstruye `AudioTrack` ante errores de ruta de audio manteniendo el hilo mezclador siempre vivo.
+  - **Foco de audio diferido reparado en Android:** Cuando `requestAudioFocus` devuelve `AUDIOFOCUS_REQUEST_DELAYED`, `MusicService` ya no cierra `PcmDeck`; lo deja pausado y listo para reanudar automaticamente al recuperar el foco.
+  - **Cola infinita sin topes ni desincronizacion:** Poda inteligente del historial ya reproducido en Windows y Android (corrigiendo el limite de 50 pistas en `syncQueue` y el tope de 120 en radio nativa) y manejo seguro de semillas locales (`local:`).
+  - **Watchdog de carga y recuperacion ante errores:** En Windows, `loading_started_at` permanece activo hasta que el audio realmente comienza a sonar y los errores de decodificacion activan recuperacion automatica en modo continuo.
+- **Calculo de posicion exacto con velocidad variable (Windows y Android):**
+  - Tanto `AudioEngine` en Windows como `PcmDeck` en Android escalan el tiempo transcurrido segun la velocidad de reproduccion (`0.5x` - `2.0x`), evitando crossfades o cierres desfasados.
 
 ---
 
-## Verificacion de integridad (SHA-256 — v2.8.4)
+## Verificacion de integridad (SHA-256 — v2.8.5)
 
-- **`glassify.exe`:** `2AAD81B34AA15A29D8C85CC491BBA07528C80A444A9D5710CFD3F0849EB15CF3`
-- **`Glassify.apk`:** `E65B32562EAF1F510B7F171625DEBD8A0B8B70E2ECD1C0B9773D49BE64F5246B`
+- **`glassify.exe`:** `27C8275ACE5BD7CE0F10976C03C6EC946204ACDE8166AA72141765F8E13585C8`
+- **`Glassify.apk`:** `DD32BBF3F184EA21AA665114206FCE77F0408906B03DFC95129DB0CA49F24857`
 - **`Glassify-Windows-2051.cer`:** `F1DEEFD7E8843C2B8AE6C8FA4F7C10BE3192DF9C14DB3E24FCD6B5DD1C99CDA0`
 
 ---
